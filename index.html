@@ -3,185 +3,342 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Alex · Cuentas y Keys</title>
+  <title>Alex · Panel Administrador</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root { color-scheme: dark; }
     body {
-      background-color: #09090b;
-      color: #f4f4f5;
+      background-color: #0b0d12;
+      color: #f1f5f9;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#09090b] text-zinc-100">
+<body class="min-h-screen flex flex-col bg-[#0b0d12] text-slate-100">
 
-  <header class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-zinc-800/80 bg-[#09090b]/95 backdrop-blur">
-    <div class="flex items-center gap-2">
-      <span class="text-base font-semibold tracking-tight text-white">Alex</span>
-      <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300">Cuentas y Keys</span>
+  <header class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-800/80 bg-[#0b0d12]/95 backdrop-blur">
+    <div class="flex items-center gap-2.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+      <span class="text-base font-bold tracking-tight text-white">Alex</span>
+      <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-slate-300">Panel Control</span>
     </div>
-    <div class="flex items-center gap-2">
-      <span class="text-xs px-3 py-1.5 rounded-lg bg-white text-black font-medium">
-        Cuentas <span id="badgeAccounts" class="ml-1 opacity-75">0</span>
-      </span>
-    </div>
+    <nav class="flex items-center gap-1.5 flex-wrap">
+      <button type="button" data-tab="accounts" class="admin-tab px-3 py-1.5 text-xs rounded-lg bg-indigo-600 text-white font-semibold">
+        Cuentas e Insignias <span id="badgeAccounts" class="ml-1 opacity-80">0</span>
+      </button>
+      <button type="button" data-tab="scripts" class="admin-tab px-3 py-1.5 text-xs rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800">
+        Scripts <span id="badgeScripts" class="ml-1 text-slate-400">0</span>
+      </button>
+      <button type="button" data-tab="comments" class="admin-tab px-3 py-1.5 text-xs rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800">
+        Comentarios <span id="badgeComments" class="ml-1 text-slate-400">0</span>
+      </button>
+    </nav>
   </header>
 
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 space-y-6">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
 
-    <!-- Sincronización remota opcional -->
-    <div class="p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-2.5">
-      <div class="flex items-center justify-between gap-2 flex-wrap">
-        <span class="text-xs font-medium text-zinc-300">Sincronización remota (opcional)</span>
-        <span id="syncStatus" class="text-[11px] text-zinc-400">Modo local · Listo</span>
-      </div>
-      <div class="flex gap-2 flex-col sm:flex-row">
-        <input
-          id="syncApiInput"
-          type="url"
-          placeholder="https://tu-endpoint.ejemplo/alex-cuentas"
-          class="flex-1 px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-zinc-600"
-        />
-        <button id="pullSyncBtn" type="button" class="px-4 py-2 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 shrink-0">
-          Actualizar
-        </button>
-      </div>
-    </div>
-
-    <!-- SECCIÓN CUENTAS Y KEYS -->
-    <section class="space-y-4">
+    <!-- SECCIÓN 1: CUENTAS, KEYS Y OTORGAR INSIGNIAS (VERIFICADO / ADMIN / DUEÑO) -->
+    <section id="secAccounts" class="space-y-5">
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <div>
-          <h1 class="text-lg font-semibold text-white">Cuentas y Keys</h1>
-          <p class="text-xs text-zinc-400 mt-0.5">Usuarios registrados con su clave y key configurada.</p>
+          <h1 class="text-xl font-bold text-white">Cuentas e Insignias</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Selecciona un usuario para darle o quitarle los logos de Verificado, Administrador o Dueño.</p>
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <button id="togglePinsBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800">
-            Mostrar claves
+        <div class="flex items-center gap-2">
+          <button id="togglePinsBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-slate-900 border border-slate-800 text-slate-200 hover:bg-slate-800">Mostrar claves</button>
+          <button id="exportAccountsBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-slate-900 border border-slate-800 text-slate-200 hover:bg-slate-800">Exportar JSON</button>
+        </div>
+      </div>
+
+      <!-- Selector rápido de usuario para asignar roles -->
+      <div class="p-4 rounded-2xl bg-[#111520] border border-slate-800 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <label for="userSelectDropdown" class="text-xs font-semibold text-slate-300">Seleccionar usuario registrado:</label>
+          <span id="roleAssignFeedback" class="text-xs text-emerald-400 hidden">Insignia actualizada</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <select id="userSelectDropdown" class="sm:col-span-1 px-3 py-2 rounded-xl bg-[#0b0d12] border border-slate-800 text-xs text-white focus:outline-none focus:border-indigo-500"></select>
+          <button type="button" data-grant="verified" class="grant-role-btn py-2 px-3 rounded-xl bg-sky-500/15 border border-sky-500/40 text-sky-300 text-xs font-semibold hover:bg-sky-500/25">
+            Alternar Verificado
           </button>
-          <button id="exportAccountsBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800">
-            Exportar JSON
+          <button type="button" data-grant="admin" class="grant-role-btn py-2 px-3 rounded-xl bg-indigo-500/15 border border-indigo-500/40 text-indigo-300 text-xs font-semibold hover:bg-indigo-500/25">
+            Alternar Administrador
           </button>
-          <button id="clearAccountsBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-red-300 hover:bg-zinc-800">
-            Vaciar
+          <button type="button" data-grant="owner" class="grant-role-btn py-2 px-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-semibold hover:bg-amber-500/25">
+            Alternar Dueño
           </button>
         </div>
       </div>
 
-      <div id="accountsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <div id="accountsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- SECCIÓN 2: SCRIPTS PUBLICADOS Y KEYS -->
+    <section id="secScripts" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <h1 class="text-xl font-bold text-white">Scripts Publicados</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Revisa los scripts subidos, sus keys generadas y modera publicaciones.</p>
+        </div>
+        <button id="exportScriptsBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-slate-900 border border-slate-800 text-slate-200 hover:bg-slate-800">Exportar JSON</button>
+      </div>
+      <div id="scriptsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- SECCIÓN 3: COMENTARIOS -->
+    <section id="secComments" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <h1 class="text-xl font-bold text-white">Comentarios Recibidos</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Mensajes enviados desde los perfiles de los usuarios.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="exportCommentsBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-slate-900 border border-slate-800 text-slate-200 hover:bg-slate-800">Exportar JSON</button>
+          <button id="clearCommentsBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-slate-900 border border-slate-800 text-rose-400 hover:bg-slate-800">Vaciar</button>
+        </div>
+      </div>
+      <div id="commentsGrid" class="space-y-2.5"></div>
     </section>
 
   </main>
 
   <script>
     const SHARED_ACCOUNTS_KEY = "alex_shared_inbox_accounts";
-    const LEGACY_USERS_KEYS = ["alex_v6_users", "alex_v5_users", "alex_v4_users", "alex_v3_users"];
-    const SYNC_URL_KEY = "alex_repo_sync_url";
+    const SHARED_SCRIPTS_KEY = "alex_shared_published_scripts";
+    const SHARED_COMMENTS_KEY = "alex_shared_inbox_comments";
+
+    const BADGE_META = {
+      verified: {
+        label: "Verificado",
+        pillClass: "bg-sky-500/15 text-sky-300 border-sky-500/40",
+        svg: `<svg class="w-3.5 h-3.5 text-sky-400 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`
+      },
+      admin: {
+        label: "Administrador",
+        pillClass: "bg-indigo-500/15 text-indigo-300 border-indigo-500/40",
+        svg: `<svg class="w-3.5 h-3.5 text-indigo-400 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>`
+      },
+      owner: {
+        label: "Dueño",
+        pillClass: "bg-amber-500/15 text-amber-300 border-amber-500/40",
+        svg: `<svg class="w-3.5 h-3.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>`
+      }
+    };
 
     let showPins = false;
 
-    function getAccounts() {
-      let shared = [];
-      try {
-        shared = JSON.parse(localStorage.getItem(SHARED_ACCOUNTS_KEY) || "[]");
-      } catch {
-        shared = [];
-      }
-      if (Array.isArray(shared) && shared.length > 0) return shared;
-
-      for (const k of LEGACY_USERS_KEYS) {
-        try {
-          const raw = JSON.parse(localStorage.getItem(k) || "[]");
-          if (Array.isArray(raw) && raw.length > 0) {
-            return raw.map((u) => ({
-              username: u.username || "",
-              pin: u.pin || "",
-              key: u.key || "",
-              createdAt: u.createdAt || "Registro previo"
-            }));
-          }
-        } catch {}
-      }
-      return [];
-    }
-
-    function saveAccounts(list) {
-      localStorage.setItem(SHARED_ACCOUNTS_KEY, JSON.stringify(list));
-    }
-
-    function updateBadge() {
-      document.getElementById("badgeAccounts").textContent = String(getAccounts().length);
-    }
-
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    function renderAccounts() {
-      const box = document.getElementById("accountsContainer");
-      const list = getAccounts();
-      updateBadge();
-      box.innerHTML = "";
+    function getAccounts() {
+      try {
+        const list = JSON.parse(localStorage.getItem(SHARED_ACCOUNTS_KEY) || "[]");
+        return Array.isArray(list) ? list.map((u) => ({ ...u, badges: Array.isArray(u.badges) ? u.badges : [] })) : [];
+      } catch { return []; }
+    }
+    function saveAccounts(list) { localStorage.setItem(SHARED_ACCOUNTS_KEY, JSON.stringify(list)); }
 
-      if (list.length === 0) {
-        box.innerHTML = `<div class="p-5 rounded-2xl bg-[#111114] border border-zinc-800 text-xs text-zinc-500 col-span-full">Aún no hay cuentas ni keys registradas.</div>`;
+    function getScripts() {
+      try { return JSON.parse(localStorage.getItem(SHARED_SCRIPTS_KEY) || "[]"); } catch { return []; }
+    }
+    function saveScripts(list) { localStorage.setItem(SHARED_SCRIPTS_KEY, JSON.stringify(list)); }
+
+    function getComments() {
+      try { return JSON.parse(localStorage.getItem(SHARED_COMMENTS_KEY) || "[]"); } catch { return []; }
+    }
+    function saveComments(list) { localStorage.setItem(SHARED_COMMENTS_KEY, JSON.stringify(list)); }
+
+    function renderBadgePill(id) {
+      const b = BADGE_META[id];
+      if (!b) return "";
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-semibold ${b.pillClass}">${b.svg}<span>${b.label}</span></span>`;
+    }
+
+    function updateCounters() {
+      document.getElementById("badgeAccounts").textContent = String(getAccounts().length);
+      document.getElementById("badgeScripts").textContent = String(getScripts().length);
+      document.getElementById("badgeComments").textContent = String(getComments().length);
+    }
+
+    function toggleUserBadge(username, badgeId) {
+      if (!username || !BADGE_META[badgeId]) return;
+      const list = getAccounts();
+      const idx = list.findIndex((u) => u.username.toLowerCase() === username.toLowerCase());
+      if (idx < 0) return;
+
+      const user = list[idx];
+      if (!Array.isArray(user.badges)) user.badges = [];
+
+      if (user.badges.includes(badgeId)) {
+        user.badges = user.badges.filter((b) => b !== badgeId);
+        if (user.equippedBadge === badgeId) {
+          user.equippedBadge = user.badges[0] || "";
+        }
+      } else {
+        user.badges.push(badgeId);
+        if (!user.equippedBadge) user.equippedBadge = badgeId;
+      }
+
+      saveAccounts(list);
+      renderAccountsSection();
+      const fb = document.getElementById("roleAssignFeedback");
+      fb.classList.remove("hidden");
+      setTimeout(() => fb.classList.add("hidden"), 1500);
+    }
+
+    function renderAccountsSection() {
+      const accounts = getAccounts();
+      updateCounters();
+
+      const dropdown = document.getElementById("userSelectDropdown");
+      const prevSelected = dropdown.value;
+      dropdown.innerHTML = "";
+      if (accounts.length === 0) {
+        dropdown.innerHTML = `<option value="">Sin usuarios</option>`;
+      } else {
+        accounts.forEach((acc) => {
+          const opt = document.createElement("option");
+          opt.value = acc.username;
+          opt.textContent = acc.username;
+          dropdown.appendChild(opt);
+        });
+        if (prevSelected && accounts.some((a) => a.username === prevSelected)) dropdown.value = prevSelected;
+      }
+
+      const grid = document.getElementById("accountsGrid");
+      grid.innerHTML = "";
+
+      if (accounts.length === 0) {
+        grid.innerHTML = `<div class="p-5 rounded-2xl bg-[#111520] border border-slate-800 text-xs text-slate-400 col-span-full">Aún no hay cuentas registradas.</div>`;
         return;
       }
 
-      list.forEach((acc) => {
-        const card = document.createElement("div");
-        card.className = "p-4 rounded-2xl bg-[#111114] border border-zinc-800 space-y-2.5";
-
+      accounts.forEach((acc) => {
         const pinRaw = String(acc.pin || "");
         const pinDisplay = showPins ? pinRaw : "•".repeat(Math.max(4, pinRaw.length));
-        const keyRaw = String(acc.key || "");
+        const badgesHtml = acc.badges.length > 0
+          ? acc.badges.map((b) => renderBadgePill(b)).join(" ")
+          : `<span class="text-[11px] text-slate-500">Sin insignias</span>`;
 
-        const headerDiv = document.createElement("div");
-        headerDiv.className = "flex items-center justify-between gap-2";
-        headerDiv.innerHTML = `
-          <span class="text-sm font-semibold text-white">${escapeHtml(acc.username || "Sin usuario")}</span>
-          <span class="text-[11px] text-zinc-500">${escapeHtml(acc.createdAt || "")}</span>
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl bg-[#111520] border border-slate-800 space-y-3";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold text-white">${escapeHtml(acc.username)}</span>
+            <span class="text-[11px] text-slate-500">${escapeHtml(acc.createdAt || "")}</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">${badgesHtml}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
+            <div class="px-3 py-2 rounded-xl bg-[#0b0d12] border border-slate-800 text-slate-300 truncate">Clave: ${escapeHtml(pinDisplay)}</div>
+            <div class="px-3 py-2 rounded-xl bg-[#0b0d12] border border-slate-800 text-slate-300 truncate">Key: ${escapeHtml(acc.key || "Sin key")}</div>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap pt-1">
+            <button type="button" data-u="${escapeHtml(acc.username)}" data-b="verified" class="quick-badge-btn px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/40 text-sky-300 text-[11px] font-semibold hover:bg-sky-500/25">
+              ${acc.badges.includes("verified") ? "✓ Verificado" : "+ Verificado"}
+            </button>
+            <button type="button" data-u="${escapeHtml(acc.username)}" data-b="admin" class="quick-badge-btn px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/40 text-indigo-300 text-[11px] font-semibold hover:bg-indigo-500/25">
+              ${acc.badges.includes("admin") ? "✓ Admin" : "+ Admin"}
+            </button>
+            <button type="button" data-u="${escapeHtml(acc.username)}" data-b="owner" class="quick-badge-btn px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-semibold hover:bg-amber-500/25">
+              ${acc.badges.includes("owner") ? "✓ Dueño" : "+ Dueño"}
+            </button>
+          </div>
         `;
+        grid.appendChild(card);
+      });
 
-        const pinDiv = document.createElement("div");
-        pinDiv.className = "text-xs text-zinc-300 bg-zinc-950 border border-zinc-800/90 rounded-xl px-3 py-2 font-mono";
-        pinDiv.textContent = `Clave: ${pinDisplay}`;
-
-        const keyRow = document.createElement("div");
-        keyRow.className = "flex items-center justify-between gap-2 text-xs bg-zinc-950 border border-zinc-800/90 rounded-xl px-3 py-2 font-mono";
-
-        const keyText = document.createElement("span");
-        keyText.className = keyRaw ? "text-zinc-200 truncate" : "text-zinc-500 truncate";
-        keyText.textContent = `Key: ${keyRaw || "Sin key"}`;
-
-        keyRow.appendChild(keyText);
-
-        if (keyRaw) {
-          const copyBtn = document.createElement("button");
-          copyBtn.type = "button";
-          copyBtn.className = "px-2.5 py-1 rounded-lg bg-white text-black font-sans font-medium text-[11px] hover:bg-zinc-200 shrink-0";
-          copyBtn.textContent = "Copiar";
-          copyBtn.addEventListener("click", async () => {
-            try {
-              await navigator.clipboard.writeText(keyRaw);
-              copyBtn.textContent = "Copiada";
-              setTimeout(() => (copyBtn.textContent = "Copiar"), 1500);
-            } catch {}
-          });
-          keyRow.appendChild(copyBtn);
-        }
-
-        card.appendChild(headerDiv);
-        card.appendChild(pinDiv);
-        card.appendChild(keyRow);
-        box.appendChild(card);
+      grid.querySelectorAll(".quick-badge-btn").forEach((btn) => {
+        btn.addEventListener("click", () => toggleUserBadge(btn.dataset.u, btn.dataset.b));
       });
     }
+
+    function renderScriptsSection() {
+      const list = getScripts();
+      updateCounters();
+      const grid = document.getElementById("scriptsGrid");
+      grid.innerHTML = "";
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="p-5 rounded-2xl bg-[#111520] border border-slate-800 text-xs text-slate-400 col-span-full">Aún no hay scripts publicados.</div>`;
+        return;
+      }
+
+      list.forEach((s) => {
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl bg-[#111520] border border-slate-800 space-y-2.5";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-white">${escapeHtml(s.title)}</h3>
+              <p class="text-[11px] text-slate-400">Autor: <span class="text-slate-200 font-semibold">${escapeHtml(s.author)}</span> · ${escapeHtml(s.date || "")}</p>
+            </div>
+            <button type="button" data-del-id="${escapeHtml(s.id)}" class="del-script-btn px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-rose-400 text-[11px] hover:bg-slate-800">Eliminar</button>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-[#0b0d12] border border-slate-800 text-xs font-mono text-slate-300">
+            ${s.hasKey ? `Key: ${escapeHtml(s.key || "")}` : "Sin Key (Acceso libre)"}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll(".del-script-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          saveScripts(getScripts().filter((x) => x.id !== btn.dataset.delId));
+          renderScriptsSection();
+        });
+      });
+    }
+
+    function renderCommentsSection() {
+      const list = getComments();
+      updateCounters();
+      const grid = document.getElementById("commentsGrid");
+      grid.innerHTML = "";
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="p-5 rounded-2xl bg-[#111520] border border-slate-800 text-xs text-slate-400">No hay comentarios recibidos.</div>`;
+        return;
+      }
+
+      list.forEach((c) => {
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl bg-[#111520] border border-slate-800 space-y-1.5";
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span class="font-semibold text-slate-200">${escapeHtml(c.user || "Anónimo")}</span>
+            <span class="text-[11px]">${escapeHtml(c.date || "")}</span>
+          </div>
+          <p class="text-sm text-slate-200 whitespace-pre-wrap leading-relaxed">${escapeHtml(c.text || "")}</p>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll(".grant-role-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selectedUser = document.getElementById("userSelectDropdown").value;
+        if (selectedUser) toggleUserBadge(selectedUser, btn.dataset.grant);
+      });
+    });
+
+    const SECTIONS = { accounts: "secAccounts", scripts: "secScripts", comments: "secComments" };
+    document.querySelectorAll(".admin-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const key = tab.dataset.tab;
+        Object.values(SECTIONS).forEach((id) => document.getElementById(id).classList.add("hidden"));
+        document.getElementById(SECTIONS[key]).classList.remove("hidden");
+        document.querySelectorAll(".admin-tab").forEach((t) => {
+          const active = t.dataset.tab === key;
+          t.className = active
+            ? "admin-tab px-3 py-1.5 text-xs rounded-lg bg-indigo-600 text-white font-semibold"
+            : "admin-tab px-3 py-1.5 text-xs rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800";
+        });
+        if (key === "accounts") renderAccountsSection();
+        if (key === "scripts") renderScriptsSection();
+        if (key === "comments") renderCommentsSection();
+      });
+    });
 
     function downloadJson(filename, data) {
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -193,58 +350,25 @@
       URL.revokeObjectURL(url);
     }
 
-    async function pullFromEndpoint() {
-      const input = document.getElementById("syncApiInput");
-      const status = document.getElementById("syncStatus");
-      const url = input.value.trim();
-      localStorage.setItem(SYNC_URL_KEY, url);
-
-      if (!url) {
-        status.textContent = "Modo local · Listo";
-        renderAccounts();
-        return;
-      }
-
-      status.textContent = "Sincronizando...";
-      try {
-        const res = await fetch(url, { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        if (Array.isArray(data.accounts)) {
-          saveAccounts(data.accounts);
-        } else if (Array.isArray(data)) {
-          saveAccounts(data);
-        }
-        renderAccounts();
-        status.textContent = "Sincronizado";
-      } catch {
-        status.textContent = "Sin conexión al endpoint (mostrando datos locales)";
-      }
-    }
-
     document.getElementById("togglePinsBtn").addEventListener("click", (e) => {
       showPins = !showPins;
       e.target.textContent = showPins ? "Ocultar claves" : "Mostrar claves";
-      renderAccounts();
+      renderAccountsSection();
+    });
+    document.getElementById("exportAccountsBtn").addEventListener("click", () => downloadJson("alex-cuentas.json", getAccounts()));
+    document.getElementById("exportScriptsBtn").addEventListener("click", () => downloadJson("alex-scripts.json", getScripts()));
+    document.getElementById("exportCommentsBtn").addEventListener("click", () => downloadJson("alex-comentarios.json", getComments()));
+    document.getElementById("clearCommentsBtn").addEventListener("click", () => { saveComments([]); renderCommentsSection(); });
+
+    window.addEventListener("storage", () => {
+      renderAccountsSection();
+      renderScriptsSection();
+      renderCommentsSection();
     });
 
-    document.getElementById("exportAccountsBtn").addEventListener("click", () => {
-      downloadJson("alex-cuentas-keys.json", getAccounts());
-    });
-
-    document.getElementById("clearAccountsBtn").addEventListener("click", () => {
-      saveAccounts([]);
-      renderAccounts();
-    });
-
-    document.getElementById("pullSyncBtn").addEventListener("click", pullFromEndpoint);
-
-    window.addEventListener("storage", renderAccounts);
-
-    const savedSyncUrl = localStorage.getItem(SYNC_URL_KEY) || "";
-    document.getElementById("syncApiInput").value = savedSyncUrl;
-    renderAccounts();
-    if (savedSyncUrl) pullFromEndpoint();
+    renderAccountsSection();
+    renderScriptsSection();
+    renderCommentsSection();
   </script>
 </body>
 </html>
